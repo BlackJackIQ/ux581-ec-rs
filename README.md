@@ -34,6 +34,8 @@ make LLVM=1
 sudo insmod ux581_ec_rs.ko
 ```
 
+`Makefile` defaults `KRUSTFLAGS ?= -C codegen-units=1` for tighter single-CU optimization while preserving the kernel's mandatory `-mmx,-sse,-avx` Ring-0 FPU ABI safety.
+
 ## Related Repositories
 
 - [`BlackJackIQ/ux581-rs`](https://github.com/BlackJackIQ/ux581-rs)
