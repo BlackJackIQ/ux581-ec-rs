@@ -317,9 +317,21 @@ impl MiscDevice for Ux581EcDevice {
         };
         if nxt != cur {
             ec_write_gpu_fan_reg(nxt)?;
-            let rb = ec_read_gpu_fan_reg()?;
+            let rb = match ec_read_gpu_fan_reg() {
+                Ok(v) => v,
+                Err(e) => {
+                    let rolled_back = ec_write_gpu_fan_reg(cur).is_ok();
+                    if want_turbo && !rolled_back {
+                        *enabled_by_us = true;
+                    }
+                    return Err(e);
+                }
+            };
             if (rb & EC_BIT_TURBO) != (nxt & EC_BIT_TURBO) {
-                let _ = ec_write_gpu_fan_reg(cur);
+                let rolled_back = ec_write_gpu_fan_reg(cur).is_ok();
+                if want_turbo && !rolled_back {
+                    *enabled_by_us = true;
+                }
                 dev_err!(
                     me.dev,
                     "EC readback mismatch (expected bit6={:#x}, got {:#x})\n",
@@ -328,8 +340,11 @@ impl MiscDevice for Ux581EcDevice {
                 );
                 return Err(EIO);
             }
+            // Track ownership strictly on transitions we performed (0 -> 1 vs 1 -> 0).
+            *enabled_by_us = want_turbo;
+        } else if !want_turbo {
+            *enabled_by_us = false;
         }
-        *enabled_by_us = want_turbo;
         Ok(copied)
     }
 }
