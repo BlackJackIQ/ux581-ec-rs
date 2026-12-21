@@ -13,7 +13,7 @@ jobs:
   syntax-and-invariants:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@nightly
       - name: Verify Rust 2024 syntax (parse-crate-root-only)
         run: rustc --edition 2024 -Z parse-crate-root-only ux581_ec_rs.rs
