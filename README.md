@@ -1,6 +1,10 @@
 # ux581-ec-rs
 
-Native **Rust-for-Linux** (`CONFIG_RUST=y`, Linux 7.4+) out-of-tree kernel driver for **ASUS ZenBook Pro Duo UX581GV** Embedded Controller GPU fan boost control.
+[![CI](https://github.com/BlackJackIQ/ux581-ec-rs/actions/workflows/ci.yml/badge.svg)](https://github.com/BlackJackIQ/ux581-ec-rs/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/BlackJackIQ/ux581-ec-rs)](https://github.com/BlackJackIQ/ux581-ec-rs/releases)
+[![License: GPL-2.0](https://img.shields.io/badge/license-GPL--2.0-blue.svg)](LICENSE)
+
+Native **Rust-for-Linux** (`CONFIG_RUST=y`, Linux 7.4+) out-of-tree kernel driver for **ASUS ZenBook Pro Duo UX581GV** Embedded Controller GPU fan boost control. See [CHANGELOG.md](CHANGELOG.md) for release history.
 
 ## Why This Exists
 

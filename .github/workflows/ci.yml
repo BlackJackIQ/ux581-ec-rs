@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  syntax-and-invariants:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@nightly
+      - name: Verify Rust 2024 syntax (parse-crate-root-only)
+        run: rustc --edition 2024 -Z parse-crate-root-only ux581_ec_rs.rs
+      - name: Verify SPDX header and safety invariants
+        run: |
+          head -n 1 ux581_ec_rs.rs | grep -qx '// SPDX-License-Identifier: GPL-2.0'
+          ! grep -nE 'copy_from_iter_vec|unsafe impl (Send|Sync)|\*const Ux581EcState' ux581_ec_rs.rs
+          grep -q 'file_ns_capable' ux581_ec_rs.rs
+          grep -q 'dmi_match' ux581_ec_rs.rs
+          grep -q 'acpi_get_handle' ux581_ec_rs.rs
+          test -f Kbuild && test -f Makefile
