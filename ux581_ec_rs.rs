@@ -144,10 +144,25 @@ impl kernel::InPlaceModule for Ux581EcModule {
     }
 }
 
-#[pin_data]
+#[pin_data(PinnedDrop)]
 struct Ux581EcDevice {
     #[pin]
     state: Ux581EcState,
+}
+
+#[pinned_drop]
+impl PinnedDrop for Ux581EcDevice {
+    fn drop(self: Pin<&mut Self>) {
+        // Fail-safe: return GPU fan2 to BIOS/EC auto curve if turbo bit is still set on unload.
+        let _guard = self.state.lock.lock();
+        if let Ok(cur) = ec_read_gpu_fan_reg() {
+            if (cur as u64 & EC_BIT_TURBO) != 0 {
+                let nxt = cur & !(EC_BIT_TURBO as u8);
+                let _ = ec_write_gpu_fan_reg(nxt);
+                pr_info!("ux581_ec_rs: restored EC GPU fan2 auto curve on module unload\n");
+            }
+        }
+    }
 }
 
 struct Ux581EcFile {
@@ -195,14 +210,10 @@ impl MiscDevice for Ux581EcDevice {
             return Err(EINVAL);
         }
 
-        let first = kbuf
-            .iter()
-            .copied()
-            .find(|&b| !b.is_ascii_whitespace())
-            .ok_or(EINVAL)?;
-        let want_turbo = match first {
-            b'1' => true,
-            b'0' => false,
+        let trimmed = kbuf.trim_ascii();
+        let want_turbo = match trimmed {
+            b"1" => true,
+            b"0" => false,
             _ => return Err(EINVAL),
         };
 
