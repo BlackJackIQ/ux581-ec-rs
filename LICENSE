@@ -1,0 +1,6 @@
+GNU GENERAL PUBLIC LICENSE
+Version 2, June 1991
+
+This repository contains Linux kernel configuration/build scripts, PKGBUILDs,
+and patches distributed under the terms of the GNU General Public License
+version 2 (GPL-2.0-only). Full text: https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
