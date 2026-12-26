@@ -44,7 +44,6 @@ sudo modprobe ux581_ec_rs
 
 ## Related Repositories
 
-- [`BlackJackIQ/ux581-rs`](https://github.com/BlackJackIQ/ux581-rs)
 - [`BlackJackIQ/ux581-linux-stack`](https://github.com/BlackJackIQ/ux581-linux-stack)
 - [`BlackJackIQ/ux581-efi`](https://github.com/BlackJackIQ/ux581-efi)
 
